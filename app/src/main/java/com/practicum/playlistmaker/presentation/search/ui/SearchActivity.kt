@@ -140,7 +140,8 @@ class SearchActivity : AppCompatActivity() {
                 }
                 is SearchViewModel.SearchState.Loading -> {
                     hideAll()
-                    progressBar.visibility = View.GONE
+                    progressBar.visibility = View.VISIBLE
+                    historyContainer.visibility = View.GONE
                 }
                 is SearchViewModel.SearchState.Success -> {
                     progressBar.visibility = View.GONE

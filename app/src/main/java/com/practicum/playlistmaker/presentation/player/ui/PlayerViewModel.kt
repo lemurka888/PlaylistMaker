@@ -7,11 +7,13 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.practicum.playlistmaker.domain.models.Track
+import com.practicum.playlistmaker.presentation.player.MediaPlayerFactory
 import java.text.SimpleDateFormat
 import java.util.Locale
 
 class PlayerViewModel(
-    private val track: Track
+    private val track: Track,
+    private val mediaPlayerFactory: MediaPlayerFactory
 ) : ViewModel() {
 
     private val _playerState = MutableLiveData<PlayerState>(PlayerState.Default)
@@ -45,7 +47,7 @@ class PlayerViewModel(
             return
         }
 
-        mediaPlayer = MediaPlayer().apply {
+        mediaPlayer = mediaPlayerFactory.create().apply {
             setDataSource(url)
             setOnPreparedListener {
                 _playerState.value = PlayerState.Prepared()

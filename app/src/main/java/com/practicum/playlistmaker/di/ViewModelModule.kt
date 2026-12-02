@@ -11,6 +11,5 @@ val viewModelModule = module {
     viewModel { SearchViewModel(get(), get()) }
     viewModel { SettingsViewModel(get()) }
 
-    // Для PlayerViewModel передаем Track через parametersOf
-    viewModel { (track: Track) -> PlayerViewModel(track) }
+    viewModel { (track: Track) -> PlayerViewModel(track,get()) }
 }
