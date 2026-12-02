@@ -6,15 +6,14 @@ import com.practicum.playlistmaker.domain.models.Track
 import com.practicum.playlistmaker.presentation.search.domain.SearchHistoryRepository
 
 class SearchHistoryRepositoryImpl(
-    private val sharedPreferences: SharedPreferences
+    private val sharedPreferences: SharedPreferences,
+    private val gson: Gson
 ) : SearchHistoryRepository {
 
     companion object {
         private const val KEY_HISTORY = "history_tracks"
         private const val MAX_HISTORY_SIZE = 10
     }
-
-    private val gson = Gson()
 
     override fun getHistory(): List<Track> {
         val json = sharedPreferences.getString(KEY_HISTORY, null) ?: return emptyList()
