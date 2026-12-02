@@ -15,7 +15,6 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -24,7 +23,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.presentation.player.ui.PlayerActivity
-import com.practicum.playlistmaker.presentation.creator.Creator
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 
 class SearchActivity : AppCompatActivity() {
@@ -34,12 +33,7 @@ class SearchActivity : AppCompatActivity() {
         private const val CLICK_DEBOUNCE_DELAY = 1000L
     }
 
-    private val viewModel: SearchViewModel by viewModels {
-        SearchViewModelFactory(
-            Creator.provideSearchTracksInteractor(),
-            Creator.provideSearchHistoryInteractor()
-        )
-    }
+    private val viewModel: SearchViewModel by viewModel()
 
     //ВСЕ View
     private lateinit var searchEditText: EditText
@@ -264,6 +258,13 @@ class SearchActivity : AppCompatActivity() {
         return current
     }
 
+
+    override fun onResume() {
+        super.onResume()
+        if (searchEditText.text.isNullOrEmpty()) {
+            viewModel.onSearchFieldFocusChanged(searchEditText.hasFocus(),true)
+        }
+    }
 
     override fun onDestroy() {
         super.onDestroy()
