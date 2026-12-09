@@ -5,7 +5,6 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -16,6 +15,8 @@ import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.domain.models.Track
 import java.text.SimpleDateFormat
 import java.util.Locale
+import org.koin.androidx.viewmodel.ext.android.viewModel
+import org.koin.core.parameter.parametersOf
 
 class PlayerActivity : AppCompatActivity() {
 
@@ -23,10 +24,10 @@ class PlayerActivity : AppCompatActivity() {
         const val EXTRA_TRACK = "track"
     }
 
-    private val viewModel: PlayerViewModel by viewModels {
+    private val viewModel: PlayerViewModel by viewModel {
         val track = intent.getSerializableExtra(EXTRA_TRACK) as? Track
             ?: throw IllegalStateException("Track must not be null")
-        PlayerViewModelFactory(track)
+        parametersOf(track)
     }
 
     private lateinit var playButton: ImageView
