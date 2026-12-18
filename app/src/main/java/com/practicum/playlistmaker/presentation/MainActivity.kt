@@ -1,49 +1,51 @@
 package com.practicum.playlistmaker.presentation
 
-import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
+import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import com.practicum.playlistmaker.presentation.Mediateka
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.setupWithNavController
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.practicum.playlistmaker.R
-import com.practicum.playlistmaker.presentation.search.ui.SearchActivity
-import com.practicum.playlistmaker.presentation.settings.ui.SettingsActivity
+
 
 class MainActivity : AppCompatActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_nav)
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.nav_host_fragment)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            v.updatePadding(
+                left = systemBars.left,
+                top = systemBars.top,
+                right = systemBars.right)
             insets
         }
 
-        val btnSearch = findViewById<Button>(R.id.btnSearch)
-        val btnMedia = findViewById<Button>(R.id.btnMedia)
-        val btnSetting = findViewById<Button>(R.id.btnSetting)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.updatePadding(bottom = systemBars.bottom)
 
-        btnMedia.setOnClickListener {
-            val mediaIntent = Intent(this, Mediateka::class.java)
-            startActivity(mediaIntent)
+            val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+            bottomNav.visibility = if (imeVisible) View.GONE else View.VISIBLE
+
+            insets
         }
 
-        btnSetting.setOnClickListener {
-            val settingIntent = Intent(this, SettingsActivity::class.java)
-            startActivity(settingIntent)
-        }
+        val navHostFragment = supportFragmentManager
+            .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+        val navController = navHostFragment.navController
 
 
-        btnSearch.setOnClickListener {
-            val searchIntent = Intent(this, SearchActivity::class.java)
-            startActivity(searchIntent)
-        }
-
-        }
+        bottomNav.setupWithNavController(navController)
+    }
     }

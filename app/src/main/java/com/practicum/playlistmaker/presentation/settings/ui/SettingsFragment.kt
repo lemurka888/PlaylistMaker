@@ -3,54 +3,44 @@ package com.practicum.playlistmaker.presentation.settings.ui
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.widget.ImageView
+import android.view.LayoutInflater
 import android.widget.LinearLayout
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.practicum.playlistmaker.App
 import com.practicum.playlistmaker.R
-import com.practicum.playlistmaker.presentation.MainActivity
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
+class SettingsFragment : Fragment() {
 
-class SettingsActivity : AppCompatActivity() {
     private val viewModel: SettingsViewModel by viewModel()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_settings)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.activity_settings, container, false)
+    }
 
-        val btnBack = findViewById<ImageView>(R.id.btnBack)
-        val btnShare = findViewById<LinearLayout>(R.id.btnShare)
-        val btnSupport = findViewById<LinearLayout>(R.id.btnSupport)
-        val btnUserAgree = findViewById<LinearLayout>(R.id.btnUserAgree)
-        val switchDarkTheme = findViewById<SwitchMaterial>(R.id.switchDarkTheme)
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        btnBack.setOnClickListener {
-            val btnBackIntent = Intent(this, MainActivity::class.java)
-            startActivity(btnBackIntent)
-            finish()
-        }
+        val btnShare = view.findViewById<LinearLayout>(R.id.btnShare)
+        val btnSupport = view.findViewById<LinearLayout>(R.id.btnSupport)
+        val btnUserAgree = view.findViewById<LinearLayout>(R.id.btnUserAgree)
+        val switchDarkTheme = view.findViewById<SwitchMaterial>(R.id.switchDarkTheme)
 
-        viewModel.isDarkTheme.observe(this) { isDark ->
+        viewModel.isDarkTheme.observe(viewLifecycleOwner) { isDark ->
             switchDarkTheme.isChecked = isDark
-            (application as App).switchTheme(isDark)
+            (requireActivity().application as App).switchTheme(isDark)
         }
 
         switchDarkTheme.setOnCheckedChangeListener { _, checked ->
             viewModel.toggleTheme(checked)
         }
-
 
         btnShare.setOnClickListener {
             val message = getString(R.string.share_message)
@@ -61,7 +51,7 @@ class SettingsActivity : AppCompatActivity() {
             startActivity(Intent.createChooser(shareIntent, getString(R.string.share_message)))
         }
 
-        btnSupport.setOnTouchListener { _, _ ->
+        btnSupport.setOnClickListener {
             val supportIntent = Intent(Intent.ACTION_SENDTO).apply {
                 data = Uri.parse("mailto:")
                 putExtra(Intent.EXTRA_EMAIL, arrayOf(getString(R.string.support_email)))
@@ -69,7 +59,6 @@ class SettingsActivity : AppCompatActivity() {
                 putExtra(Intent.EXTRA_TEXT, getString(R.string.support_body))
             }
             startActivity(supportIntent)
-            true
         }
 
         btnUserAgree.setOnClickListener {
