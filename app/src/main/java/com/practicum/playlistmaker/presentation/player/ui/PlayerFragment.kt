@@ -1,31 +1,29 @@
 package com.practicum.playlistmaker.presentation.player.ui
 
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.practicum.playlistmaker.R
 import com.practicum.playlistmaker.domain.models.Track
-import java.text.SimpleDateFormat
-import java.util.Locale
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
+import java.text.SimpleDateFormat
+import java.util.Locale
 
-class PlayerActivity : AppCompatActivity() {
-
-    companion object {
-        const val EXTRA_TRACK = "track"
-    }
+class PlayerFragment : Fragment() {
 
     private val viewModel: PlayerViewModel by viewModel {
-        val track = intent.getSerializableExtra(EXTRA_TRACK) as? Track
+        val track = requireArguments().getSerializable(ARG_TRACK) as? Track
             ?: throw IllegalStateException("Track must not be null")
         parametersOf(track)
     }
@@ -46,45 +44,39 @@ class PlayerActivity : AppCompatActivity() {
 
     private val dateFormat by lazy { SimpleDateFormat("mm:ss", Locale.getDefault()) }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_player)
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.activity_player, container, false)
+    }
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.updatePadding(
-                left = systemBars.left,
-                top = systemBars.top,
-                right = systemBars.right,
-                bottom = systemBars.bottom
-            )
-            insets
-        }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
         // Инициализация View
-        btnBack = findViewById(R.id.btnBack)
-        ivCover = findViewById(R.id.ivCover)
-        tvTrackName = findViewById(R.id.tvTrackName)
-        tvArtistName = findViewById(R.id.tvArtistName)
-        tvDurationValue = findViewById(R.id.tvDurationValue)
-        tvAlbumLabel = findViewById(R.id.tvAlbumLabel)
-        tvAlbumValue = findViewById(R.id.tvAlbumValue)
-        tvReleaseDate = findViewById(R.id.tvReleaseDate)
-        tvReleaseValue = findViewById(R.id.tvReleaseValue)
-        tvGenreValue = findViewById(R.id.tvGenreValue)
-        tvCountryValue = findViewById(R.id.tvCountryValue)
-        playButton = findViewById(R.id.btnPlay)
-        tvCurrentTime = findViewById(R.id.tvCurrentTime)
+        btnBack = view.findViewById(R.id.btnBack)
+        ivCover = view.findViewById(R.id.ivCover)
+        tvTrackName = view.findViewById(R.id.tvTrackName)
+        tvArtistName = view.findViewById(R.id.tvArtistName)
+        tvDurationValue = view.findViewById(R.id.tvDurationValue)
+        tvAlbumLabel = view.findViewById(R.id.tvAlbumLabel)
+        tvAlbumValue = view.findViewById(R.id.tvAlbumValue)
+        tvReleaseDate = view.findViewById(R.id.tvReleaseDate)
+        tvReleaseValue = view.findViewById(R.id.tvReleaseValue)
+        tvGenreValue = view.findViewById(R.id.tvGenreValue)
+        tvCountryValue = view.findViewById(R.id.tvCountryValue)
+        playButton = view.findViewById(R.id.btnPlay)
+        tvCurrentTime = view.findViewById(R.id.tvCurrentTime)
 
-
-        val track = intent.getSerializableExtra(EXTRA_TRACK) as? Track
+        val track = requireArguments().getSerializable(ARG_TRACK) as? Track
         if (track != null) {
             bindTrack(track)
         }
 
         // Подписка на LiveData
-        viewModel.playerState.observe(this) { state ->
+        viewModel.playerState.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is PlayerViewModel.PlayerState.Prepared -> {
                     playButton.isEnabled = true
@@ -108,27 +100,25 @@ class PlayerActivity : AppCompatActivity() {
             }
         }
 
-
         playButton.setOnClickListener {
             viewModel.playbackControl()
         }
 
-        btnBack.setOnClickListener { finish() }
+        btnBack.setOnClickListener {
+            findNavController().navigateUp()
+        }
     }
-
 
     override fun onPause() {
         super.onPause()
         viewModel.pausePlayer()
     }
 
-
     private fun bindTrack(track: Track) {
         tvTrackName.text = track.trackName ?: "—"
         tvArtistName.text = track.artistName ?: "—"
         tvDurationValue.text = formatDuration(track.trackTimeMillis)
 
-        // Альбом
         if (!track.collectionName.isNullOrEmpty()) {
             tvAlbumLabel.visibility = View.VISIBLE
             tvAlbumValue.visibility = View.VISIBLE
@@ -138,7 +128,6 @@ class PlayerActivity : AppCompatActivity() {
             tvAlbumValue.visibility = View.GONE
         }
 
-        // Год
         val year = track.releaseDate?.take(4)
         val yearInt = year?.toIntOrNull()
         if (yearInt != null && yearInt > 0) {
@@ -150,13 +139,9 @@ class PlayerActivity : AppCompatActivity() {
             tvReleaseValue.visibility = View.GONE
         }
 
-        // Жанр
         tvGenreValue.text = track.primaryGenreName ?: "—"
-
-        // Страна
         tvCountryValue.text = track.country ?: "—"
 
-        // Обложка
         val radius = resources.getDimensionPixelSize(R.dimen.cover_radius_player)
         Glide.with(this)
             .load(track.getCoverArtwork())
@@ -170,5 +155,9 @@ class PlayerActivity : AppCompatActivity() {
     private fun formatDuration(millis: Long?): String {
         if (millis == null || millis < 0) return "00:00"
         return dateFormat.format(millis)
+    }
+
+    companion object {
+        const val ARG_TRACK = "track"
     }
 }
